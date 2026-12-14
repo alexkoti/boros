@@ -49,7 +49,7 @@ class BorosMetaBoxes {
      * CSS class adicional do metabox
      * 
      */
-    var $css_class = '';
+    var $css_class = [];
 	
 	/**
 	 * Contexto
@@ -97,7 +97,7 @@ class BorosMetaBoxes {
 			foreach( $apply_to as $apply ){
 				if ( array_key_exists( $apply, $post_types ) ){
 					if( isset($box['class']) ){
-                        $this->css_class = $box['class'];
+                        $this->css_class["{$apply}_{$box['id']}"] = $box['class'];
                     }
 					add_filter( "postbox_classes_{$apply}_{$box['id']}", array($this, 'box_classes') );
 					//add_meta_box( "metabox_{$box['id']}", $box['title'], array($this, 'output'), $apply, $box['context'], $box['priority'], $args );
@@ -586,11 +586,18 @@ class BorosMetaBoxes {
 		return $element_config;
 	}
     
-    /* Adicionar uma class no meta_box, opcional
+    /**
+     * Adicionar uma class no meta_box, opcional
      * É aplicado dinamicamente o filtro "postbox_classes_{$page}_{$id}", presente na function postbox_classes() em wp-admin/includes/post.php 
+     * 
+     * Como o filtro não transmite argumentos além da class, é necessário pegar os parâmetros através de `current_filter()`
+     * 
      */
     function box_classes( $classes ){
-        $classes[] = "boros_meta_box {$this->css_class}";
+        $key = str_replace('postbox_classes_', '', current_filter());
+        if( array_key_exists($key, $this->css_class) ){
+            $classes[] = "boros_meta_box {$this->css_class[$key]}";
+        }
         return $classes;
     }
 }
